@@ -38,8 +38,8 @@ class ActivityInfolist
                             ->label('انجام‌دهنده')
                             ->placeholder('سیستم'),
 
-                        TextEntry::make('causer.email')
-                            ->label('ایمیل انجام‌دهنده')
+                        TextEntry::make('causer.username')
+                            ->label('نام کاربری انجام‌دهنده')
                             ->placeholder('—'),
                     ]),
 

@@ -2,8 +2,10 @@
 
 namespace App\Providers\Filament;
 
-use Filament\Http\Middleware\Authenticate;
+use App\Filament\Auth\Login;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\FontProviders\LocalFontProvider;
+use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -35,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/logo-mark.svg'))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('images/logo-mark.svg'))
-            ->login()
+            ->login(Login::class)
             ->colors([
                 // Brand orange #F7931D. Filament maps the hue onto its own
                 // lightness ramp, so the button shade (600) lands darker than
@@ -57,7 +59,7 @@ class AdminPanelProvider extends PanelProvider
             ->font(
                 'Vazirmatn',
                 url: asset('fonts/vazirmatn/vazirmatn.css'),
-                provider: \Filament\FontProviders\LocalFontProvider::class,
+                provider: LocalFontProvider::class,
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

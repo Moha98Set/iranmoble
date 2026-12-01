@@ -37,8 +37,8 @@ class ActivityExporter extends Exporter
             ExportColumn::make('causer.name')
                 ->label('انجام‌دهنده'),
 
-            ExportColumn::make('causer.email')
-                ->label('ایمیل انجام‌دهنده'),
+            ExportColumn::make('causer.username')
+                ->label('نام کاربری انجام‌دهنده'),
 
             ExportColumn::make('properties')
                 ->label('تغییرات')
