@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\Money;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Unit extends BaseModel
 {
@@ -33,6 +34,11 @@ class Unit extends BaseModel
     public function building(): BelongsTo
     {
         return $this->belongsTo(Building::class);
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
     }
 
     /**

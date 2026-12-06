@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Incomes;
 use App\Filament\Resources\Incomes\Pages\CreateIncome;
 use App\Filament\Resources\Incomes\Pages\EditIncome;
 use App\Filament\Resources\Incomes\Pages\ListIncomes;
+use App\Filament\Resources\Incomes\Pages\ViewIncome;
+use App\Filament\Resources\Incomes\Schemas\IncomeInfolist;
 use App\Filament\Resources\Transactions\TransactionSchema;
 use App\Models\Income;
 use BackedEnum;
@@ -45,12 +47,17 @@ class IncomeResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return TransactionSchema::form($schema, 'مبلغ درآمد', 'اجاره واحد ۴ ساختمان مریم');
+        return TransactionSchema::form($schema, 'مبلغ درآمد', '', forIncome: true);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return IncomeInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return TransactionSchema::table($table, 'مبلغ', 'success');
+        return TransactionSchema::table($table, 'مبلغ', 'success', forIncome: true);
     }
 
     public static function getEloquentQuery(): Builder
@@ -64,6 +71,7 @@ class IncomeResource extends Resource
         return [
             'index' => ListIncomes::route('/'),
             'create' => CreateIncome::route('/create'),
+            'view' => ViewIncome::route('/{record}'),
             'edit' => EditIncome::route('/{record}/edit'),
         ];
     }

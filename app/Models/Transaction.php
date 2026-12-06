@@ -19,6 +19,7 @@ class Transaction extends BaseModel
     protected $fillable = [
         'type',
         'bank_account_id',
+        'reservation_id',
         'amount',
         'subject',
         'occurred_at',
@@ -31,7 +32,7 @@ class Transaction extends BaseModel
         return [
             'type' => TransactionType::class,
             'amount' => Money::class,
-            'occurred_at' => 'date',
+            'occurred_at' => 'datetime',
         ];
     }
 
@@ -49,6 +50,16 @@ class Transaction extends BaseModel
     public function bankAccount(): BelongsTo
     {
         return $this->belongsTo(BankAccount::class);
+    }
+
+    /**
+     * The reservation an income pays for. The unit, building and stay dates
+     * are reached through it. withTrashed so a payment keeps showing what it
+     * was for after its reservation is deleted.
+     */
+    public function reservation(): BelongsTo
+    {
+        return $this->belongsTo(Reservation::class)->withTrashed();
     }
 
     public function creator(): BelongsTo
