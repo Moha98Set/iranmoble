@@ -41,6 +41,7 @@ class ReservationCalendar
         public readonly int $month,
         public readonly ?int $branchId = null,
         public readonly ?int $buildingId = null,
+        public readonly ?int $unitId = null,
     ) {}
 
     public function start(): Carbon
@@ -98,6 +99,7 @@ class ReservationCalendar
 
     /**
      * Active buildings in the current filter, each with its active unit count.
+     * With a unit filter, that is just the unit's building, counting one unit.
      *
      * @return EloquentCollection<int, Building>
      */
@@ -105,10 +107,13 @@ class ReservationCalendar
     {
         return $this->buildings ??= Building::query()
             ->with('branch')
-            ->withCount(['units as active_units_count' => fn (Builder $q) => $q->where('is_active', true)])
+            ->withCount(['units as active_units_count' => fn (Builder $q) => $q
+                ->where('is_active', true)
+                ->when($this->unitId, fn (Builder $u) => $u->whereKey($this->unitId))])
             ->where('is_active', true)
             ->when($this->branchId, fn (Builder $q) => $q->where('branch_id', $this->branchId))
             ->when($this->buildingId, fn (Builder $q) => $q->whereKey($this->buildingId))
+            ->when($this->unitId, fn (Builder $q) => $q->whereHas('units', fn (Builder $u) => $u->whereKey($this->unitId)))
             ->orderBy('name')
             ->get();
     }
@@ -190,6 +195,7 @@ class ReservationCalendar
     protected function scopeLocation(Builder $units): Builder
     {
         return $units
+            ->when($this->unitId, fn (Builder $q) => $q->whereKey($this->unitId))
             ->when($this->buildingId, fn (Builder $q) => $q->where('building_id', $this->buildingId))
             ->when($this->branchId, fn (Builder $q) => $q->whereHas('building', fn (Builder $b) => $b->where('branch_id', $this->branchId)));
     }

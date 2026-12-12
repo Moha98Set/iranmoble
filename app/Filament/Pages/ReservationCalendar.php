@@ -6,6 +6,7 @@ use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Branch;
 use App\Models\Building;
 use App\Models\Reservation;
+use App\Models\Unit;
 use App\Support\ReservationCalendar as Calendar;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
@@ -46,6 +47,9 @@ class ReservationCalendar extends Page
 
     #[Url]
     public ?int $building = null;
+
+    #[Url]
+    public ?int $unit = null;
 
     /** Selected day, Gregorian Y-m-d. */
     #[Url]
@@ -112,8 +116,22 @@ class ReservationCalendar extends Page
 
     public function updatedBranch(): void
     {
-        // A building from another branch would leave the grid empty.
+        // A building or unit from another branch would leave the grid empty.
         $this->building = null;
+        $this->unit = null;
+    }
+
+    public function updatedBuilding(): void
+    {
+        $this->unit = null;
+    }
+
+    public function updatedUnit(): void
+    {
+        // Picked from the grouped list: show its building in the building filter too.
+        if ($this->unit) {
+            $this->building = Unit::query()->whereKey($this->unit)->value('building_id') ?? $this->building;
+        }
     }
 
     /*
@@ -123,7 +141,7 @@ class ReservationCalendar extends Page
     #[Computed]
     public function calendar(): Calendar
     {
-        return new Calendar($this->year, $this->month, $this->branch, $this->building);
+        return new Calendar($this->year, $this->month, $this->branch, $this->building, $this->unit);
     }
 
     /**
@@ -161,6 +179,37 @@ class ReservationCalendar extends Page
             ->when($this->branch, fn ($q) => $q->where('branch_id', $this->branch))
             ->orderBy('name')
             ->pluck('name', 'id')
+            ->all();
+    }
+
+    /**
+     * Active units in the chosen building, or, with no building chosen,
+     * grouped by building (within the chosen branch).
+     *
+     * @return array<int|string, string|array<int, string>>
+     */
+    public function unitOptions(): array
+    {
+        $units = Unit::query()
+            ->with('building:id,name')
+            ->where('is_active', true)
+            ->whereHas('building', fn ($q) => $q
+                ->where('is_active', true)
+                ->when($this->branch, fn ($b) => $b->where('branch_id', $this->branch)))
+            ->when($this->building, fn ($q) => $q->where('building_id', $this->building))
+            ->get()
+            ->sortBy([
+                fn (Unit $a, Unit $b) => strcmp((string) $a->building?->name, (string) $b->building?->name),
+                fn (Unit $a, Unit $b) => strnatcmp((string) $a->unit_number, (string) $b->unit_number),
+            ]);
+
+        if ($this->building) {
+            return $units->mapWithKeys(fn (Unit $u) => [$u->id => 'واحد '.$u->unit_number])->all();
+        }
+
+        return $units
+            ->groupBy(fn (Unit $u) => 'ساختمان '.$u->building?->name)
+            ->map(fn ($group) => $group->mapWithKeys(fn (Unit $u) => [$u->id => 'واحد '.$u->unit_number])->all())
             ->all();
     }
 

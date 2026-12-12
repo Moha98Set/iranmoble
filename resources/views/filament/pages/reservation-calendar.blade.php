@@ -75,6 +75,26 @@
                     </x-filament::input.select>
                 </x-filament::input.wrapper>
             </label>
+
+            <label class="grid gap-1 text-sm text-gray-600 dark:text-gray-300">
+                واحد
+                <x-filament::input.wrapper>
+                    <x-filament::input.select wire:model.live="unit">
+                        <option value="">همه واحدها</option>
+                        @foreach ($this->unitOptions() as $key => $option)
+                            @if (is_array($option))
+                                <optgroup label="{{ $key }}">
+                                    @foreach ($option as $id => $name)
+                                        <option value="{{ $id }}">{{ $name }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @else
+                                <option value="{{ $key }}">{{ $option }}</option>
+                            @endif
+                        @endforeach
+                    </x-filament::input.select>
+                </x-filament::input.wrapper>
+            </label>
         </div>
     </div>
 
