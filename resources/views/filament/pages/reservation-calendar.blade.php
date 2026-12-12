@@ -11,6 +11,8 @@
 
     $monthStays = $calendar->stays()->count();
     $bookedDays = collect($days)->where('stays', '>', 0)->count();
+    // Nights already gone (today included) that nobody booked: past month = all, future month = none.
+    $missedDays = collect($days)->filter(fn (array $d): bool => $d['stays'] === 0 && $d['date']->lte(today()))->count();
 
     $panel = 'rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10';
 @endphp
@@ -99,16 +101,24 @@
     </div>
 
     {{-- Month summary --}}
-    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         @foreach ([
             ['label' => 'رزروهای این ماه', 'value' => $monthStays],
             ['label' => 'روزهای دارای رزرو', 'value' => $bookedDays],
+            ['label' => 'روزهای خالی سپری‌شده', 'value' => $missedDays, 'hint' => 'روزهای بدون رزرو از اول ماه تا امروز', 'danger' => $missedDays > 0],
             ['label' => 'روزهای بدون رزرو', 'value' => count($days) - $bookedDays],
             ['label' => 'واحدهای فعال', 'value' => $totalUnits],
         ] as $tile)
             <div class="{{ $panel }} p-4">
                 <div class="text-sm text-gray-500 dark:text-gray-400">{{ $tile['label'] }}</div>
-                <div class="mt-1 text-2xl font-bold tracking-tight text-gray-950 dark:text-white">{{ Calendar::fa(number_format($tile['value'])) }}</div>
+                <div @class([
+                    'mt-1 text-2xl font-bold tracking-tight',
+                    'text-danger-600 dark:text-danger-400' => $tile['danger'] ?? false,
+                    'text-gray-950 dark:text-white' => ! ($tile['danger'] ?? false),
+                ])>{{ Calendar::fa(number_format($tile['value'])) }}</div>
+                @isset($tile['hint'])
+                    <div class="mt-1 text-xs text-gray-400 dark:text-gray-500">{{ $tile['hint'] }}</div>
+                @endisset
             </div>
         @endforeach
     </div>
