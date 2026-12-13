@@ -101,13 +101,15 @@
     </div>
 
     {{-- Month summary --}}
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         @foreach ([
             ['label' => 'رزروهای این ماه', 'value' => $monthStays],
             ['label' => 'روزهای دارای رزرو', 'value' => $bookedDays],
             ['label' => 'روزهای خالی سپری‌شده', 'value' => $missedDays, 'hint' => 'روزهای بدون رزرو از اول ماه تا امروز', 'danger' => $missedDays > 0],
             ['label' => 'روزهای بدون رزرو', 'value' => count($days) - $bookedDays],
             ['label' => 'واحدهای فعال', 'value' => $totalUnits],
+            // Capacity of the month: every active unit, every night.
+            ['label' => 'شب/واحد', 'value' => $totalUnits * count($days), 'hint' => Calendar::fa($totalUnits).' واحد × '.Calendar::fa(count($days)).' شب'],
         ] as $tile)
             <div class="{{ $panel }} p-4">
                 <div class="text-sm text-gray-500 dark:text-gray-400">{{ $tile['label'] }}</div>
